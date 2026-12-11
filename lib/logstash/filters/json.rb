@@ -95,7 +95,12 @@ class LogStash::Filters::Json < LogStash::Filters::Base
     else
       unless parsed.is_a?(Hash)
         _do_tag_on_failure(event)
-        @logger.warn("Parsed JSON object/hash requires a target configuration option", :source => @source, :raw => source)
+        if source.respond_to?(:strip) && source.strip.empty?
+          # an empty value parses to nil: report it as such instead of blaming the missing `target`
+          @logger.warn("Source field is empty, no JSON to parse", :source => @source, :raw => source)
+        else
+          @logger.warn("Parsed JSON object/hash requires a target configuration option", :source => @source, :raw => source)
+        end
         return
       end
 
