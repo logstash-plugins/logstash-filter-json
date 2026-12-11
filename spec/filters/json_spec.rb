@@ -258,6 +258,45 @@ describe LogStash::Filters::Json do
 
   end
 
+  describe "empty source field without target" do
+    subject(:filter) { LogStash::Filters::Json.new("source" => "message") }
+
+    let(:event) { LogStash::Event.new("message" => message) }
+    let(:logger) { filter.logger }
+
+    before(:each) { filter.register }
+
+    ["", "   ", "\n\t "].each do |blank|
+      context "source is #{blank.inspect}" do
+        let(:message) { blank }
+
+        it "does not complain about a missing target" do
+          expect(logger).not_to receive(:warn).with(/requires a target/, anything)
+          filter.filter(event)
+        end
+
+        it "logs that the source is empty" do
+          expect(logger).to receive(:warn).with(/source field is empty/i, hash_including(:source => "message"))
+          filter.filter(event)
+        end
+
+        it "still tags the event as a failure" do
+          filter.filter(event)
+          expect(event.get("tags")).to eql ["_jsonparsefailure"]
+        end
+      end
+    end
+
+    context "source is a JSON scalar" do
+      let(:message) { "42" }
+
+      it "keeps the target hint" do
+        expect(logger).to receive(:warn).with(/requires a target/, anything)
+        filter.filter(event)
+      end
+    end
+  end
+
   describe "parse mixture of json an non-json content (skip_on_invalid_json)" do
     subject(:filter) {  LogStash::Filters::Json.new(config)  }
 

@@ -1,3 +1,6 @@
+## 3.2.2
+  - Fix: an empty or whitespace-only `source` no longer logs the misleading "Parsed JSON object/hash requires a target configuration option" warning, it logs that the source is empty instead [#48](https://github.com/logstash-plugins/logstash-filter-json/issues/48)
+
 ## 3.2.1
   - Fix tag on failure test [#52](https://github.com/logstash-plugins/logstash-filter-json/pull/52)
 
